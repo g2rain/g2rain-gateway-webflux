@@ -57,6 +57,7 @@ public class PrincipalForwardFilterTest {
         MockServerHttpRequest request = MockServerHttpRequest.get("/test")
             .header(PrincipalHeaders.MEMBER_ID.getUpper(), "forged-member")
             .header(PrincipalHeaders.ORGAN_ID.getUpper(), "forged-organ")
+            .header(PrincipalHeaders.VISITOR_ID.getUpper(), "forged-visitor")
             .build();
         MockServerWebExchange exchange = MockServerWebExchange.from(request);
 
@@ -69,6 +70,8 @@ public class PrincipalForwardFilterTest {
         HttpHeaders headers = captor.getValue().getRequest().getHeaders();
         assertNull(headers.getFirst(PrincipalHeaders.MEMBER_ID.getUpper()));
         assertNull(headers.getFirst(PrincipalHeaders.ORGAN_ID.getUpper()));
+        assertNull(headers.getFirst(PrincipalHeaders.VISITOR_ID.getLower()));
+        assertNull(headers.getFirst(PrincipalHeaders.VISITOR_ID.getUpper()));
         verify(whiteListResolver).shouldExclude("PrincipalForwardFilter", exchange);
     }
 
@@ -79,15 +82,17 @@ public class PrincipalForwardFilterTest {
             .header(PrincipalHeaders.MEMBER_ID.getUpper(), "forged-member")
             .header(PrincipalHeaders.ORGAN_ID.getUpper(), "forged-organ")
             .header(PrincipalHeaders.USER_ID.getUpper(), "forged-user")
+            .header(PrincipalHeaders.VISITOR_ID.getUpper(), "forged-visitor")
             .build();
         MockServerWebExchange exchange = MockServerWebExchange.from(request);
 
         when(whiteListResolver.shouldExclude(anyString(), any(ServerWebExchange.class))).thenReturn(false);
 
         EdgePrincipalContext context = EdgePrincipalContext.of();
-        context.setSessionType(SessionType.MEMBER);
+        context.setSessionType(SessionType.USER);
         context.setOrganId(10001L);
-        context.setMemberId(9L);
+        context.setUserId(9L);
+        context.setVisitorId(71L);
 
         assertDoesNotThrow(() -> principalForwardFilter.filter(exchange, chain)
             .contextWrite(ctx -> EdgePrincipalContextHolder.put(ctx, context))
@@ -96,9 +101,11 @@ public class PrincipalForwardFilterTest {
         ArgumentCaptor<ServerWebExchange> captor = ArgumentCaptor.forClass(ServerWebExchange.class);
         verify(chain).filter(captor.capture());
         HttpHeaders headers = captor.getValue().getRequest().getHeaders();
-        assertEquals("9", headers.getFirst(PrincipalHeaders.MEMBER_ID.getLower()));
+        assertEquals("9", headers.getFirst(PrincipalHeaders.USER_ID.getLower()));
         assertEquals("10001", headers.getFirst(PrincipalHeaders.ORGAN_ID.getLower()));
-        assertNull(headers.getFirst(PrincipalHeaders.USER_ID.getLower()));
-        assertEquals(1, headers.get(PrincipalHeaders.MEMBER_ID.getLower()).size());
+        assertEquals("71", headers.getFirst(PrincipalHeaders.VISITOR_ID.getLower()));
+        assertNull(headers.getFirst(PrincipalHeaders.MEMBER_ID.getLower()));
+        assertEquals(1, headers.get(PrincipalHeaders.USER_ID.getLower()).size());
+        assertEquals(1, headers.get(PrincipalHeaders.VISITOR_ID.getLower()).size());
     }
 }

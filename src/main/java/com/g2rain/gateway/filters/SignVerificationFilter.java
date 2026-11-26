@@ -12,8 +12,8 @@ import com.g2rain.gateway.model.web.CachedBodyRequest;
 import com.g2rain.gateway.utils.ReqParamCodec;
 import com.g2rain.gateway.whitelist.WhiteListResolver;
 import lombok.AllArgsConstructor;
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -31,7 +31,7 @@ import java.util.Objects;
  * 全局请求摘要校验过滤器。
  *
  * <p>
- * 对 query 参数与请求 body 做规范化哈希，与 {@link EdgePrincipalContext} 中 DPoP 阶段写入的预期摘要比对，
+ * 对 query 参数与请求 body 做规范化哈希，与 {@link com.g2rain.gateway.model.context.EdgePrincipalContext} 中 DPoP 阶段写入的预期摘要比对，
  * 用于保证请求内容在传输过程中未被篡改。依赖 {@link CachedBodyFilter} 已缓存的 body。
  * </p>
  * <p>

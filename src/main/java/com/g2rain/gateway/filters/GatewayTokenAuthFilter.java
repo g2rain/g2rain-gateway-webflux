@@ -23,8 +23,8 @@ import com.nimbusds.jose.JWSVerifier;
 import com.nimbusds.jose.crypto.ECDSAVerifier;
 import com.nimbusds.jwt.SignedJWT;
 import lombok.AllArgsConstructor;
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -181,10 +181,11 @@ public class GatewayTokenAuthFilter implements GlobalFilter, Ordered {
         context.setClientPublicKey(tokenPayload.getClientPublicKey());
         context.setRoleIds(tokenPayload.getRoleIds());
         context.setEntryId(tokenPayload.getEntryId());
+        context.setVisitorId(tokenPayload.getVisitorId());
     }
 
     /**
-     * ANONYMOUS 会话失败关闭：正数 organId / userId（访客）/ entryId，无账号、会员与角色，须有 scopes 与绑钥。
+     * ANONYMOUS 会话失败关闭：正数 organId / userId（访客）/ entryId，无账号、会员、访客关联与角色，须有 scopes 与绑钥。
      * <p>运营机构与租户机构都可开放匿名入口；但访客一律不享有管理员与运营机构特权，
      * {@code adminUser} / {@code adminCompany} 为 true 即拒绝，避免数据隔离被整体放行。</p>
      */
@@ -202,6 +203,7 @@ public class GatewayTokenAuthFilter implements GlobalFilter, Ordered {
             throw new GatewayException(SystemErrorCode.UNAUTHORIZED, "entryId");
         }
         if (tokenPayload.getPassportId() != null || tokenPayload.getMemberId() != null
+            || tokenPayload.getVisitorId() != null
             || Collections.isNotEmpty(tokenPayload.getRoleIds())
             || tokenPayload.isAdminUser() || tokenPayload.isAdminCompany()) {
             throw new GatewayException(SystemErrorCode.UNAUTHORIZED, "ANONYMOUS");
