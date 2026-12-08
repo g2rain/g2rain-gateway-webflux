@@ -12,6 +12,7 @@ import io.netty.channel.ConnectTimeoutException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.cloud.client.loadbalancer.reactive.WebClientCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -45,6 +46,7 @@ import java.util.concurrent.TimeoutException;
  */
 @Slf4j
 @Configuration
+@EnableConfigurationProperties(ErrorProtocolProperties.class)
 public class GatewayConfig implements SmartInitializingSingleton {
     /**
      * 当 Spring 容器中所有单例 Bean 初始化完成后触发。
@@ -149,11 +151,12 @@ public class GatewayConfig implements SmartInitializingSingleton {
      * 该 Bean 拦截所有 WebFlux 异常，通过注入的 {@link ExceptionProcessor} 将异常转换为标准 JSON 响应。
      * </p>
      *
-     * @param processor 注入的 {@link ExceptionProcessor} Bean
+     * @param processor  注入的 {@link ExceptionProcessor} Bean
+     * @param properties 错误输出协议配置
      * @return 全局异常处理器 {@link GlobalErrorHandler} 实例
      */
     @Bean
-    public GlobalErrorHandler globalErrorHandler(ExceptionProcessor processor) {
-        return new GlobalErrorHandler(processor);
+    public GlobalErrorHandler globalErrorHandler(ExceptionProcessor processor, ErrorProtocolProperties properties) {
+        return new GlobalErrorHandler(processor, properties);
     }
 }

@@ -1,5 +1,6 @@
 package com.g2rain.gateway.filters;
 
+import com.g2rain.common.exception.ErrorKind;
 import com.g2rain.common.json.JsonCodec;
 import com.g2rain.common.json.JsonCodecBuilder;
 import com.g2rain.common.model.Result;
@@ -156,7 +157,7 @@ public class ResponseAdjustFilterTest {
     @DisplayName("测试失败响应转换为异常")
     void testErrorResponseConversion() {
         // 准备失败响应
-        Result<tools.jackson.databind.JsonNode> result = Result.error("500", "Internal Server Error");
+        Result<tools.jackson.databind.JsonNode> result = Result.error(ErrorKind.INTERNAL, "500", "Internal Server Error");
         byte[] body = jsonSerializer.obj2byte(result);
 
         CachedBodyResponse cachedResponse = new CachedBodyResponse(new MockServerHttpResponse());
