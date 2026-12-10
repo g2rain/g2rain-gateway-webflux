@@ -140,6 +140,10 @@ public class GatewayTokenAuthFilter implements GlobalFilter, Ordered {
 
             String payloadStr = signedJWT.getJWTClaimsSet().toString();
             TokenJWTPayload payload = jsonCodec.str2obj(payloadStr, TokenJWTPayload.class);
+            // 载荷空白或 JSON null，令牌无效
+            if (Objects.isNull(payload)) {
+                throw new GatewayException(GatewayErrorCode.TOKEN_INVALID, "token");
+            }
 
             Long expireAt = payload.getExpireAt();
             if (Objects.isNull(expireAt)) {
