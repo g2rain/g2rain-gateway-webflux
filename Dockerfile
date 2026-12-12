@@ -1,6 +1,6 @@
 FROM eclipse-temurin:25.0.4.1_1-jre
 
-ARG JAR_FILE=target/g2rain-gateway-webflux-1.0.0.jar
+ARG JAR_FILE=target/g2rain-gateway-webflux-1.0.1.jar
 ARG BUILD_VERSION
 ARG VCS_REF
 
