@@ -1,6 +1,8 @@
 package com.g2rain.gateway.cache;
 
 
+import com.g2rain.common.exception.ExceptionConverter;
+import com.g2rain.common.model.Result;
 import com.g2rain.common.syncer.AbstractMessageStorage;
 import com.g2rain.common.utils.Collections;
 import com.g2rain.gateway.client.BasisServiceClient;
@@ -149,10 +151,18 @@ public class AppName extends AbstractMessageStorage<Long, AppIdName, String> {
      * 单次批量 RPC + 写本地缓存；多订阅者共享（{@link Mono#cache()}），结束后移除 in-flight 键。
      */
     private Mono<Map<String, String>> loadMissBatch(Set<Long> frozenMiss, String batchKey) {
-        return basisServiceClient.appIdNameMap(frozenMiss)
+        if (frozenMiss.isEmpty()) {
+            return Mono.just(materializeMissBatch(frozenMiss, List.of()))
+                .cache()
+                .doFinally(_ -> inFlightLoads.remove(batchKey));
+        }
+
+        return basisServiceClient.appIdNameMap(Map.of("ids", frozenMiss))
+            .map(Result::getData)
+            .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
             .doOnError(e -> log.warn("批量查询应用名称失败, ids={}", frozenMiss, e))
             .onErrorResume(_ -> Mono.just(List.of()))
-            .map(data -> materializeMissBatch(frozenMiss, data))
+            .map(data -> materializeMissBatch(frozenMiss, Objects.requireNonNullElse(data, List.of())))
             .cache()
             .doFinally(_ -> inFlightLoads.remove(batchKey));
     }

@@ -88,6 +88,7 @@
         <g2rain.cache.sync.version>1.0.7</g2rain.cache.sync.version>
         <g2rain.stream.redis.version>1.0.7</g2rain.stream.redis.version>
         <g2rain.tracing.otel.version>1.0.7</g2rain.tracing.otel.version>
+        <g2rain.starter.http.service.version>1.0.7</g2rain.starter.http.service.version>
         <maven.enforcer.plugin.version>3.7.0</maven.enforcer.plugin.version>
         <maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
         <maven.pmd.plugin.version>3.28.0</maven.pmd.plugin.version>
@@ -152,6 +153,11 @@
             </dependency>
             <dependency>
                 <groupId>com.g2rain</groupId>
+                <artifactId>g2rain-starter-http-service</artifactId>
+                <version>${g2rain.starter.http.service.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.g2rain</groupId>
                 <artifactId>g2rain-common</artifactId>
                 <version>${g2rain.common.version}</version>
             </dependency>
@@ -177,6 +183,14 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.g2rain</groupId>
+            <artifactId>g2rain-starter-http-service</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webclient</artifactId>
         </dependency>
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

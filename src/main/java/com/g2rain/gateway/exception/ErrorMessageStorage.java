@@ -2,7 +2,9 @@ package com.g2rain.gateway.exception;
 
 
 import com.g2rain.common.exception.ErrorMessageRegistry;
+import com.g2rain.common.exception.ExceptionConverter;
 import com.g2rain.common.exception.LocalizedErrorMessage;
+import com.g2rain.common.model.Result;
 import com.g2rain.common.utils.Collections;
 import com.g2rain.common.utils.Strings;
 import com.g2rain.gateway.client.InfraServiceClient;
@@ -54,7 +56,9 @@ public class ErrorMessageStorage extends ErrorMessageRegistry {
     @Override
     public void load() {
         // load() 由启动期同步回调触发，这里阻塞等待一次远程加载结果，失败则降级为空列表。
-        List<I18nMessageVo> messages = infraServiceClient.errorMessages()
+        List<I18nMessageVo> messages = infraServiceClient.errorMessages("ERROR_CODE")
+            .map(Result::getData)
+            .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
             .doOnError(e -> log.warn("加载错误码国际化消息失败", e))
             .onErrorReturn(List.of())
             .defaultIfEmpty(List.of())

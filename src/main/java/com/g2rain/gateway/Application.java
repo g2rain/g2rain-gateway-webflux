@@ -1,9 +1,13 @@
 package com.g2rain.gateway;
 
 
+import com.g2rain.gateway.client.BasisServiceClient;
+import com.g2rain.gateway.client.InfraServiceClient;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.web.service.registry.HttpServiceGroup;
+import org.springframework.web.service.registry.ImportHttpServices;
 
 /**
  * <p>{@code Application} 是 Spring Boot 启动类，用于启动整个应用程序。</p>
@@ -35,6 +39,8 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @author alpha
  * @since 2025/10/6
  */
+@ImportHttpServices(group = "g2rain-basis", types = BasisServiceClient.class, clientType = HttpServiceGroup.ClientType.WEB_CLIENT)
+@ImportHttpServices(group = "g2rain-infra", types = InfraServiceClient.class, clientType = HttpServiceGroup.ClientType.WEB_CLIENT)
 @EnableDiscoveryClient
 @SpringBootApplication
 public class Application {

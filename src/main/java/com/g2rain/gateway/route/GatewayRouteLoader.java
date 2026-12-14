@@ -1,5 +1,7 @@
 package com.g2rain.gateway.route;
 
+import com.g2rain.common.exception.ExceptionConverter;
+import com.g2rain.common.model.Result;
 import com.g2rain.common.utils.Collections;
 import com.g2rain.common.utils.Strings;
 import com.g2rain.gateway.client.BasisServiceClient;
@@ -125,8 +127,14 @@ public class GatewayRouteLoader implements RouteDefinitionRepository, WebServerF
      */
     public Mono<@NonNull Void> load() {
         return Mono.zip(
-            basisServiceClient.selectRouteDefinitions(),
-            basisServiceClient.getServiceRegistry().collectList()
+            basisServiceClient.selectRouteDefinitions()
+                .map(Result::getData)
+                .map(rows -> Objects.requireNonNullElse(rows, List.<RouteDefinitionVo>of()))
+                .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault),
+            basisServiceClient.getServiceRegistry()
+                .map(Result::getData)
+                .map(rows -> Objects.requireNonNullElse(rows, List.<ServiceRegistryVo>of()))
+                .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
         ).flatMap(tuple -> {
             Map<Long, RouteDefinitionVo> merged = tuple.getT1().stream()
                 .filter(vo -> Objects.nonNull(vo) && Objects.nonNull(vo.getId()))

@@ -1,5 +1,6 @@
 package com.g2rain.gateway.exception;
 
+import com.g2rain.common.model.Result;
 import com.g2rain.gateway.client.InfraServiceClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @DisplayName("默认错误信息注册表测试")
@@ -24,7 +26,7 @@ public class ErrorMessageStorageTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        when(infraServiceClient.errorMessages()).thenReturn(Mono.just(java.util.List.of()));
+        when(infraServiceClient.errorMessages(anyString())).thenReturn(Mono.just(Result.success(java.util.List.of())));
         errorMessageRegistry = new ErrorMessageStorage(infraServiceClient);
     }
 

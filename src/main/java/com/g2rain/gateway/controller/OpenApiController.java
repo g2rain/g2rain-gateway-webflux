@@ -1,5 +1,7 @@
 package com.g2rain.gateway.controller;
 
+import com.g2rain.common.exception.ExceptionConverter;
+import com.g2rain.common.model.Result;
 import com.g2rain.gateway.client.BasisServiceClient;
 import com.g2rain.gateway.model.route.ServiceRegistryVo;
 import com.g2rain.gateway.route.GatewayRouteLoader;
@@ -9,6 +11,7 @@ import lombok.NonNull;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
@@ -16,6 +19,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -61,6 +65,10 @@ public class OpenApiController {
      */
     private Mono<@NonNull List<@NonNull OpenApiDocItem>> listDocs() {
         return basisServiceClient.getServiceRegistry()
+            .map(Result::getData)
+            .map(rows -> Objects.requireNonNullElse(rows, List.<ServiceRegistryVo>of()))
+            .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
+            .flatMapMany(Flux::fromIterable)
             .mapNotNull(this::toItem)
             .distinct(OpenApiDocItem::url)
             .sort(Comparator.comparing(OpenApiDocItem::name, String.CASE_INSENSITIVE_ORDER))

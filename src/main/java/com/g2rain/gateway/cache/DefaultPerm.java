@@ -1,6 +1,8 @@
 package com.g2rain.gateway.cache;
 
 
+import com.g2rain.common.exception.ExceptionConverter;
+import com.g2rain.common.model.Result;
 import com.g2rain.common.syncer.AbstractMessageStorage;
 import com.g2rain.gateway.client.BasisServiceClient;
 import com.g2rain.gateway.enums.SyncerEnum;
@@ -35,7 +37,10 @@ public class DefaultPerm extends AbstractMessageStorage<Long, Long, String> {
 
     @Override
     public void load() {
-        List<Long> permissions = basisServiceClient.getPassportApiPermissions().block();
+        List<Long> permissions = basisServiceClient.getPassportApiPermissions()
+            .map(Result::getData)
+            .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
+            .block();
         if (Objects.isNull(permissions) || permissions.isEmpty()) {
             return;
         }

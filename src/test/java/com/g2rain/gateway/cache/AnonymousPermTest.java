@@ -5,6 +5,7 @@ import com.g2rain.gateway.client.BasisServiceClient;
 import com.g2rain.gateway.model.route.SessionApiPermissionVo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.g2rain.common.model.Result;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -33,7 +34,7 @@ class AnonymousPermTest {
     @Test
     void hasApiPermission_requiresActiveEntryAndOpenedApi() {
         when(basisServiceClient.getSessionApiPermissions(SessionType.ANONYMOUS.name(), ORGAN_ID))
-            .thenReturn(Mono.just(snapshot(List.of(42L), List.of(5L))));
+            .thenReturn(Mono.just(Result.success(snapshot(List.of(42L), List.of(5L)))));
 
         assertTrue(Boolean.TRUE.equals(anonymousPerm.hasApiPermission(ORGAN_ID, 5L, 42L).block()));
         assertFalse(Boolean.TRUE.equals(anonymousPerm.hasApiPermission(ORGAN_ID, 6L, 42L).block()));
@@ -45,8 +46,8 @@ class AnonymousPermTest {
     @Test
     void delete_shouldReloadSnapshotSoDisabledEntryIsRejected() {
         when(basisServiceClient.getSessionApiPermissions(SessionType.ANONYMOUS.name(), ORGAN_ID))
-            .thenReturn(Mono.just(snapshot(List.of(42L), List.of(5L))))
-            .thenReturn(Mono.just(snapshot(List.of(42L), List.of())));
+            .thenReturn(Mono.just(Result.success(snapshot(List.of(42L), List.of(5L)))))
+            .thenReturn(Mono.just(Result.success(snapshot(List.of(42L), List.of()))));
 
         assertTrue(Boolean.TRUE.equals(anonymousPerm.hasApiPermission(ORGAN_ID, 5L, 42L).block()));
 

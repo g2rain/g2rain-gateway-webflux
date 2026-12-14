@@ -1,6 +1,7 @@
 package com.g2rain.gateway.cache;
 
 import com.g2rain.common.enums.SessionType;
+import com.g2rain.common.exception.ExceptionConverter;
 import com.g2rain.common.syncer.AbstractMessageStorage;
 import com.g2rain.common.utils.Collections;
 import com.g2rain.gateway.client.BasisServiceClient;
@@ -101,6 +102,9 @@ public class AnonymousPerm extends AbstractMessageStorage<Long, Long, Long> {
 
     private Mono<AnonymousOrganPermission> buildSharedLoadMono(Long organId) {
         return basisServiceClient.getSessionApiPermissions(SessionType.ANONYMOUS.name(), organId)
+            .flatMap(result -> Mono.justOrEmpty(result.getData()))
+            .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
+            .switchIfEmpty(Mono.error(new IllegalStateException("empty session api permissions")))
             .map(vo -> toPermission(organId, vo))
             .doOnNext(perm -> ANONYMOUS_PERMISSIONS.put(organId, perm))
             .cache()

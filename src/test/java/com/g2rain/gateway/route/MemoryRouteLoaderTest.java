@@ -1,5 +1,6 @@
 package com.g2rain.gateway.route;
 
+import com.g2rain.common.model.Result;
 import com.g2rain.gateway.client.BasisServiceClient;
 import com.g2rain.gateway.matcher.RuleDefinition;
 import com.g2rain.gateway.model.route.RouteDefinitionVo;
@@ -9,8 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.context.ApplicationEventPublisher;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.Collections;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,8 +78,8 @@ public class MemoryRouteLoaderTest {
         routes.add(route1);
         routes.add(route2);
 
-        when(basisServiceClient.selectRouteDefinitions()).thenReturn(Mono.just(routes));
-        when(basisServiceClient.getServiceRegistry()).thenReturn(Flux.empty());
+        when(basisServiceClient.selectRouteDefinitions()).thenReturn(Mono.just(Result.success(routes)));
+        when(basisServiceClient.getServiceRegistry()).thenReturn(Mono.just(Result.success(Collections.emptyList())));
 
         assertDoesNotThrow(() -> memoryRouteLoader.load().block());
 

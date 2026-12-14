@@ -1,6 +1,8 @@
 package com.g2rain.gateway.cache;
 
 
+import com.g2rain.common.exception.ExceptionConverter;
+import com.g2rain.common.model.Result;
 import com.g2rain.common.syncer.AbstractMessageStorage;
 import com.g2rain.common.utils.Collections;
 import com.g2rain.gateway.client.BasisServiceClient;
@@ -124,8 +126,18 @@ public class UserPerm extends AbstractMessageStorage<Long, Long, Long> {
      */
     private Mono<Map<Long, BaseAuthority>> buildSharedLoadMono(Long organId, Long userId, List<Long> roleIds,
                                                               Long appId, LoadKey loadKey) {
-        return basisServiceClient.getApiPermissions(userId, roleIds, appId)
-            .defaultIfEmpty(List.of())
+        Mono<List<BaseAuthorityApiVo>> rowsMono;
+        if (Objects.isNull(appId) || (Collections.isEmpty(roleIds) && Objects.isNull(userId))) {
+            rowsMono = Mono.just(List.of());
+        } else {
+            rowsMono = basisServiceClient.getApiPermissions(userId, roleIds, appId)
+                .map(Result::getData)
+                .map(rows -> Objects.requireNonNullElse(rows, List.<BaseAuthorityApiVo>of()))
+                .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
+                .defaultIfEmpty(List.of());
+        }
+
+        return rowsMono
             .map(UserPerm::buildAuthorityMap)
             .doOnNext(loaded -> mergeAppPermissions(organId, userId, appId, loaded))
             .cache()

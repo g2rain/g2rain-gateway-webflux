@@ -1,6 +1,7 @@
 package com.g2rain.gateway.cache;
 
 
+import com.g2rain.common.exception.ExceptionConverter;
 import com.g2rain.common.syncer.AbstractMessageStorage;
 import com.g2rain.common.utils.Strings;
 import com.g2rain.gateway.client.BasisServiceClient;
@@ -129,6 +130,8 @@ public class ApiKeyCache extends AbstractMessageStorage<String, StaticAccessToke
 
         return inFlightLoads.computeIfAbsent(cacheKey, k ->
             basisServiceClient.fetchStaticTokenResolve(apiKey)
+                .flatMap(result -> Mono.justOrEmpty(result.getData()))
+                .onErrorMap(ExceptionConverter::findBusinessExceptionOrDefault)
                 .map(resolve -> applyLoad(cacheKey, resolve))
                 .defaultIfEmpty(ApiKeyResolveResult.invalid())
                 .cache()

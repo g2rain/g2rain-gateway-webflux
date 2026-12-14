@@ -6,6 +6,7 @@ import com.g2rain.gateway.model.cache.MemberOrganPermission;
 import com.g2rain.gateway.model.route.SessionApiPermissionVo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.g2rain.common.model.Result;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -36,7 +37,7 @@ class MemberPermTest {
         vo.setVersion(3L);
         vo.setApiIds(List.of(42L, 43L));
         when(basisServiceClient.getSessionApiPermissions(SessionType.MEMBER.name(), 10001L))
-            .thenReturn(Mono.just(vo));
+            .thenReturn(Mono.just(Result.success(vo)));
 
         MemberOrganPermission first = memberPerm.getOrLoad(10001L).block();
         MemberOrganPermission second = memberPerm.getOrLoad(10001L).block();
@@ -49,7 +50,7 @@ class MemberPermTest {
 
         memberPerm.delete(10001L);
         when(basisServiceClient.getSessionApiPermissions(SessionType.MEMBER.name(), 10001L))
-            .thenReturn(Mono.just(vo));
+            .thenReturn(Mono.just(Result.success(vo)));
         memberPerm.getOrLoad(10001L).block();
         verify(basisServiceClient, times(2))
             .getSessionApiPermissions(SessionType.MEMBER.name(), 10001L);
